@@ -1,0 +1,220 @@
+--// AJJAN PINGER LOADING UI (2 MINUTE VERSION)
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local UIS = game:GetService("UserInputService")
+
+local LP = Players.LocalPlayer
+local PlayerGui = LP:WaitForChild("PlayerGui")
+
+--------------------------------------------------
+-- SCREEN GUI
+--------------------------------------------------
+
+local SG = Instance.new("ScreenGui")
+SG.Name = "AJJAN_PINGER"
+SG.IgnoreGuiInset = true
+SG.ResetOnSpawn = false
+SG.DisplayOrder = 999999
+SG.Parent = PlayerGui
+
+--------------------------------------------------
+-- BACKGROUND (SEE GAME)
+--------------------------------------------------
+
+local Background = Instance.new("Frame", SG)
+Background.Size = UDim2.fromScale(1,1)
+Background.BackgroundColor3 = Color3.new(0,0,0)
+Background.BackgroundTransparency = 0.75
+Background.BorderSizePixel = 0
+
+local blur = Instance.new("BlurEffect")
+blur.Size = 12
+blur.Parent = Lighting
+
+--------------------------------------------------
+-- MAIN CONTAINER
+--------------------------------------------------
+
+local Container = Instance.new("Frame", SG)
+Container.AnchorPoint = Vector2.new(0.5,0.5)
+Container.Position = UDim2.fromScale(0.5,0.5)
+Container.Size = UDim2.fromOffset(420,260)
+Container.BackgroundColor3 = Color3.fromRGB(25,0,0)
+Container.BackgroundTransparency = 0.1
+Container.BorderSizePixel = 0
+
+Instance.new("UICorner",Container).CornerRadius = UDim.new(0,14)
+
+local Stroke = Instance.new("UIStroke",Container)
+Stroke.Color = Color3.fromRGB(255,40,40)
+Stroke.Thickness = 2
+
+--------------------------------------------------
+-- TITLE
+--------------------------------------------------
+
+local Title = Instance.new("TextLabel",Container)
+Title.Size = UDim2.new(1,0,0,40)
+Title.BackgroundTransparency = 1
+Title.Text = "AJJAN PINGER"
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 26
+Title.TextColor3 = Color3.fromRGB(255,60,60)
+
+--------------------------------------------------
+-- AVATAR
+--------------------------------------------------
+
+local Avatar = Instance.new("ImageLabel",Container)
+Avatar.Size = UDim2.fromOffset(70,70)
+Avatar.Position = UDim2.new(0.5,-35,0,45)
+Avatar.BackgroundTransparency = 1
+Instance.new("UICorner",Avatar).CornerRadius = UDim.new(1,0)
+
+task.spawn(function()
+    local img = Players:GetUserThumbnailAsync(
+        LP.UserId,
+        Enum.ThumbnailType.HeadShot,
+        Enum.ThumbnailSize.Size180x180
+    )
+    Avatar.Image = img
+end)
+
+--------------------------------------------------
+-- NAME
+--------------------------------------------------
+
+local NameLabel = Instance.new("TextLabel",Container)
+NameLabel.Position = UDim2.new(0,0,0,120)
+NameLabel.Size = UDim2.new(1,0,0,20)
+NameLabel.BackgroundTransparency = 1
+NameLabel.Font = Enum.Font.GothamBold
+NameLabel.TextSize = 14
+NameLabel.TextColor3 = Color3.fromRGB(255,200,200)
+NameLabel.Text = LP.DisplayName.." (@"..LP.Name..")"
+
+--------------------------------------------------
+-- STATUS
+--------------------------------------------------
+
+local Status = Instance.new("TextLabel",Container)
+Status.Position = UDim2.new(0,0,0,150)
+Status.Size = UDim2.new(1,0,0,22)
+Status.BackgroundTransparency = 1
+Status.Font = Enum.Font.GothamSemibold
+Status.TextSize = 16
+Status.TextColor3 = Color3.fromRGB(255,120,120)
+Status.Text = "Starting..."
+
+--------------------------------------------------
+-- BAR
+--------------------------------------------------
+
+local BarBG = Instance.new("Frame",Container)
+BarBG.Position = UDim2.new(0.1,0,0,185)
+BarBG.Size = UDim2.new(0.8,0,0,10)
+BarBG.BackgroundColor3 = Color3.fromRGB(40,0,0)
+BarBG.BorderSizePixel = 0
+Instance.new("UICorner",BarBG).CornerRadius = UDim.new(1,0)
+
+local Bar = Instance.new("Frame",BarBG)
+Bar.Size = UDim2.new(0,0,1,0)
+Bar.BackgroundColor3 = Color3.fromRGB(255,50,50)
+Bar.BorderSizePixel = 0
+Instance.new("UICorner",Bar).CornerRadius = UDim.new(1,0)
+
+--------------------------------------------------
+-- PERCENT
+--------------------------------------------------
+
+local Percent = Instance.new("TextLabel",Container)
+Percent.Position = UDim2.new(0,0,0,205)
+Percent.Size = UDim2.new(1,0,0,24)
+Percent.BackgroundTransparency = 1
+Percent.Font = Enum.Font.GothamBold
+Percent.TextSize = 20
+Percent.TextColor3 = Color3.fromRGB(255,80,80)
+Percent.Text = "0%"
+
+--------------------------------------------------
+-- 2 MINUTE LOADING SEQUENCE (120s)
+--------------------------------------------------
+
+local steps = {
+    {text="Initializing modules...",progress=15,time=20},
+    {text="Checking environment...",progress=30,time=20},
+    {text="Bypassing protection...",progress=50,time=20},
+    {text="Injecting components...",progress=70,time=20},
+    {text="Synchronizing client...",progress=85,time=20},
+    {text="Starting AJJAN PINGER...",progress=100,time=20},
+}
+
+task.spawn(function()
+
+    local currentPercent = 0
+
+    for _,step in ipairs(steps) do
+        Status.Text = step.text
+
+        TweenService:Create(
+            Bar,
+            TweenInfo.new(step.time,Enum.EasingStyle.Linear),
+            {Size = UDim2.new(step.progress/100,0,1,0)}
+        ):Play()
+
+        local start = currentPercent
+        local goal = step.progress
+        local frames = step.time * 20
+
+        for i=1,frames do
+            local alpha = i/frames
+            local value = math.floor(start + (goal-start)*alpha)
+            Percent.Text = value.."%"
+            task.wait(step.time/frames)
+        end
+
+        currentPercent = goal
+    end
+
+    Status.Text = "AJJAN PINGER ACTIVATED ✅"
+
+    task.wait(3)
+
+    blur:Destroy()
+    SG:Destroy()
+end)
+
+--------------------------------------------------
+-- DRAGGING
+--------------------------------------------------
+
+local dragging,dragStart,startPos
+
+Container.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = Container.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        Container.Position =
+            UDim2.new(
+                startPos.X.Scale,
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale,
+                startPos.Y.Offset + delta.Y
+            )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
